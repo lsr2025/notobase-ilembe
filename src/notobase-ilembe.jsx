@@ -1299,6 +1299,142 @@ function NEFPipeline() {
   );
 }
 
+// ── Loading Screen ────────────────────────────────────────────────────────────
+const LOAD_STEPS = [
+  {label:"Connecting to NotoBase",     icon:"🔗", dur:400},
+  {label:"Loading Shop Registry",      icon:"🏪", dur:600},
+  {label:"Processing Compliance Data", icon:"✅", dur:500},
+  {label:"Mapping GIS Coordinates",    icon:"📍", dur:450},
+  {label:"Building Analytics Engine",  icon:"📊", dur:400},
+  {label:"Preparing NEF Pipeline",     icon:"📈", dur:350},
+  {label:"Finalizing Console",         icon:"🛒", dur:300},
+];
+
+function LoadingScreen({user, onReady}) {
+  const [step, setStep] = useState(0);
+  const [progress, setProgress] = useState(0);
+  const [fadeOut, setFadeOut] = useState(false);
+  const role = ROLES[user.role];
+
+  useEffect(() => {
+    let current = 0;
+    const advance = () => {
+      if (current >= LOAD_STEPS.length) {
+        setProgress(100);
+        setTimeout(() => setFadeOut(true), 300);
+        setTimeout(() => onReady(), 700);
+        return;
+      }
+      setStep(current);
+      setProgress(Math.round(((current + 0.5) / LOAD_STEPS.length) * 100));
+      current++;
+      setTimeout(advance, LOAD_STEPS[current - 1].dur);
+    };
+    const t = setTimeout(advance, 200);
+    return () => clearTimeout(t);
+  }, []);
+
+  const s = LOAD_STEPS[Math.min(step, LOAD_STEPS.length - 1)];
+
+  return (
+    <div style={{
+      position:"fixed", inset:0, background:"#0d1f0d", zIndex:9999,
+      display:"flex", alignItems:"center", justifyContent:"center",
+      flexDirection:"column", transition:"opacity .4s",
+      opacity: fadeOut ? 0 : 1,
+    }}>
+      <style>{FONT}{`
+        @keyframes loadPulse { 0%,100%{opacity:.6} 50%{opacity:1} }
+        @keyframes loadSpin { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+        @keyframes loadFadeUp { 0%{opacity:0;transform:translateY(8px)} 100%{opacity:1;transform:translateY(0)} }
+        .load-step{animation:loadFadeUp .3s ease-out}
+      `}</style>
+
+      {/* Logo */}
+      <div style={{marginBottom:36, textAlign:"center"}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:12,
+          background:"rgba(184,212,184,.08)",border:"1px solid rgba(184,212,184,.15)",
+          borderRadius:16,padding:"14px 24px",marginBottom:12}}>
+          <span style={{fontSize:32}}>🛒</span>
+          <div>
+            <div style={{fontFamily:"Syne,sans-serif",fontWeight:800,fontSize:22,color:"#b8d4b8"}}>NotoBase</div>
+            <div style={{fontSize:10,color:"#4a7a4a",letterSpacing:".12em"}}>ENTERPRISE ILEMBE · YMS x SEF</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Spinner */}
+      <div style={{width:56,height:56,marginBottom:24,position:"relative"}}>
+        <div style={{
+          width:56,height:56,borderRadius:"50%",
+          border:"3px solid rgba(76,175,125,.15)",
+          borderTopColor:"#4caf7d",
+          animation:"loadSpin .8s linear infinite",
+        }}/>
+        <div style={{
+          position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center",
+          fontSize:20,
+        }}>
+          {s.icon}
+        </div>
+      </div>
+
+      {/* Status */}
+      <div className="load-step" key={step} style={{
+        fontFamily:"'DM Sans',sans-serif",fontSize:14,color:"#b8d4b8",
+        marginBottom:8,fontWeight:500,textAlign:"center",
+      }}>
+        {s.label}...
+      </div>
+
+      {/* Progress bar */}
+      <div style={{width:280,marginBottom:16}}>
+        <div style={{height:4,background:"rgba(184,212,184,.12)",borderRadius:3,overflow:"hidden"}}>
+          <div style={{
+            height:"100%",borderRadius:3,
+            background:"linear-gradient(90deg,#2e7a4f,#4caf7d)",
+            width:progress+"%",
+            transition:"width .4s ease-out",
+          }}/>
+        </div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:6}}>
+          <span style={{fontSize:10,color:"#4a7a4a"}}>{step + 1} of {LOAD_STEPS.length}</span>
+          <span style={{fontSize:10,color:"#4a7a4a",fontFamily:"Syne,sans-serif",fontWeight:700}}>{progress}%</span>
+        </div>
+      </div>
+
+      {/* Loaded items checklist */}
+      <div style={{width:280}}>
+        {LOAD_STEPS.slice(0, step).map((ls, i) => (
+          <div key={i} style={{
+            display:"flex",alignItems:"center",gap:8,padding:"3px 0",
+            opacity:0.7,fontSize:11,color:"#7aaa7a",
+          }}>
+            <span style={{color:"#4caf7d",fontWeight:700,fontSize:12}}>✓</span>
+            <span>{ls.label}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* User info */}
+      <div style={{position:"absolute",bottom:40,textAlign:"center"}}>
+        <div style={{display:"inline-flex",alignItems:"center",gap:8,
+          background:role.color+"15",border:"1px solid "+role.color+"25",
+          borderRadius:8,padding:"6px 14px"}}>
+          <div style={{width:22,height:22,borderRadius:5,background:role.color+"30",
+            display:"flex",alignItems:"center",justifyContent:"center",
+            fontSize:9,fontWeight:800,color:role.color,fontFamily:"Syne,sans-serif"}}>
+            {user.avatar}
+          </div>
+          <span style={{fontSize:11,color:role.color,fontWeight:600}}>{user.name}</span>
+          <span style={{fontSize:9,color:"#4a7a4a"}}>· {role.label}</span>
+        </div>
+        <div style={{fontSize:10,color:"#2d4a2d",marginTop:8}}>iLembe District · 462 Assessed Spaza Shops</div>
+      </div>
+    </div>
+  );
+}
+
 // ── App Shell ─────────────────────────────────────────────────────────────────
 const NAV = [
   {section:"Programme",items:[
@@ -1320,11 +1456,19 @@ const TITLES = {
 
 export default function App() {
   const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [page, setPage] = useState("dashboard");
   const [selectedShop, setSelectedShop] = useState(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  if (!user) return <LoginScreen onLogin={(u)=>{setUser(u);if(ROLES[u.role].mobileFirst)setPage("registry");}}/>;
+  const handleLogin = (u) => {
+    setUser(u);
+    setLoading(true);
+    if (ROLES[u.role].mobileFirst) setPage("registry");
+  };
+
+  if (!user) return <LoginScreen onLogin={handleLogin}/>;
+  if (loading) return <LoadingScreen user={user} onReady={() => setLoading(false)}/>;
 
   const role = ROLES[user.role];
   const rc = role.color;
